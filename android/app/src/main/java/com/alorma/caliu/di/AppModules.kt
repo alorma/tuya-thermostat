@@ -105,6 +105,7 @@ private val uiModule =
         controller = get(),
         clock = get(),
         savedChanges = merge(get<CredentialsStore>().saved, get<ProgramChanges>().saved),
+        scheduleStore = get(),
       )
     }
     viewModel { ScheduleViewModel(repository = get(), clock = get(), scheduleStore = get(), programChanges = get()) }

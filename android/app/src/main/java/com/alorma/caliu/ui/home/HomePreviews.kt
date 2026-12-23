@@ -48,6 +48,7 @@ object HomePreviewData {
   ) = HomeUiState.Content(state = state, now = Now, updatedAt = UpdatedAt, refreshing = refreshing)
 
   val HeatingAuto = content(heatingAuto)
+  val NamedSchedule = HeatingAuto.copy(activeSchedule = ActiveSchedule.Saved("Vacances"))
   val CalmManual =
     content(heatingAuto.copy(mode = Mode.MANUAL, currentTemp = 21.4, setpoint = 21.0, heating = false))
   val Temporary =
@@ -68,6 +69,12 @@ object HomePreviewData {
 @Composable
 fun HomeHeatingAutoPreview() {
   HomeContent(HomePreviewData.HeatingAuto, HomeActions())
+}
+
+@HomePreviews
+@Composable
+fun HomeNamedSchedulePreview() {
+  HomeContent(HomePreviewData.NamedSchedule, HomeActions())
 }
 
 @HomePreviews

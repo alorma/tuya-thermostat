@@ -76,6 +76,7 @@ class FakeThermostatRepository(
         schedule = schedule,
         battery = BATTERY,
         lastUpdated = clock.instant(),
+        program = program,
       )
     }
 

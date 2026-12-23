@@ -134,6 +134,7 @@
 
     <!-- Saved schedules -->
     <string name="schedules_unsaved">Unsaved schedule</string>
+    <string name="schedules_unsaved_short">Unsaved</string>
     <string name="schedules_on_thermostat">Currently on the thermostat</string>
     <string name="schedules_active">Active</string>
     <string name="schedules_inactive">Not active</string>

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alorma.caliu.domain.MinuteOfDay
 import com.alorma.caliu.domain.Mode
+import com.alorma.caliu.domain.ScheduleStore
 import com.alorma.caliu.domain.ThermostatController
 import com.alorma.caliu.domain.ThermostatException
 import com.alorma.caliu.domain.ThermostatState
@@ -51,6 +52,7 @@ class HomeViewModel(
   private val setpointDebounce: Duration = SETPOINT_DEBOUNCE,
   private val syncDelay: Duration = SYNC_DELAY,
   savedChanges: Flow<Unit> = emptyFlow(),
+  private val scheduleStore: ScheduleStore? = null,
 ) : ViewModel() {
   private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
   val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -246,6 +248,7 @@ class HomeViewModel(
               state = state,
               now = now(),
               updatedAt = LocalTime.ofInstant(state.lastUpdated, clock.zone),
+              activeSchedule = activeSchedule(state),
             )
           } catch (e: ThermostatException) {
             e.toUiState()
@@ -258,6 +261,12 @@ class HomeViewModel(
             else -> result
           }
       }.also { loadJob = it }
+  }
+
+  private suspend fun activeSchedule(state: ThermostatState): ActiveSchedule? {
+    val program = state.program ?: return null
+    val schedules = scheduleStore?.get()?.takeIf { it.items.isNotEmpty() } ?: return null
+    return schedules.activeFor(program)?.let { ActiveSchedule.Saved(it.name) } ?: ActiveSchedule.Unsaved
   }
 
   private fun content(): HomeUiState.Content? = _uiState.value as? HomeUiState.Content

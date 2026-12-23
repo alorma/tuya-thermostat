@@ -319,6 +319,12 @@ private fun AutoControls(
   // «Edita» no depèn de l'encesa ni de la pausa: el programa es pot preparar igualment
   Section(
     label = stringResource(R.string.section_schedule),
+    badge =
+      when (val schedule = uiState.activeSchedule) {
+        is ActiveSchedule.Saved -> schedule.name
+        ActiveSchedule.Unsaved -> stringResource(R.string.schedules_unsaved_short)
+        null -> null
+      },
     actionLabel = stringResource(R.string.schedule_edit),
     onAction = actions.onEditSchedule,
   ) {

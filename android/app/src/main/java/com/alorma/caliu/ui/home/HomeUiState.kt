@@ -18,6 +18,7 @@ sealed interface HomeUiState {
     val now: MinuteOfDay,
     val updatedAt: LocalTime,
     val refreshing: Boolean = false,
+    val activeSchedule: ActiveSchedule? = null,
   ) : HomeUiState
 
   /** [message] ja és el text per a l'usuari. [openConsole] mostra el botó per anar a iot.tuya.com. */
@@ -29,6 +30,16 @@ sealed interface HomeUiState {
   data object Offline : HomeUiState
 
   data object MissingConfig : HomeUiState
+}
+
+/** De quin horari desat surt el programa del termòstat. Si no n'hi ha cap de desat, no se'n mostra res. */
+sealed interface ActiveSchedule {
+  data class Saved(
+    val name: String,
+  ) : ActiveSchedule
+
+  /** Hi ha horaris desats, però el programa del termòstat no és cap d'ells. */
+  data object Unsaved : ActiveSchedule
 }
 
 /** Errors, càrrega i configuració fan servir la paleta neutra. */

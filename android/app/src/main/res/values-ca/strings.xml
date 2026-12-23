@@ -124,6 +124,7 @@
 
     <!-- Horaris desats -->
     <string name="schedules_unsaved">Programa sense desar</string>
+    <string name="schedules_unsaved_short">Sense desar</string>
     <string name="schedules_on_thermostat">És el que hi ha al termòstat</string>
     <string name="schedules_active">Actiu</string>
     <string name="schedules_inactive">No actiu</string>

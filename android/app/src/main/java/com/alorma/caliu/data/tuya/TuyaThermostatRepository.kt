@@ -13,6 +13,7 @@ import java.time.LocalTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -21,7 +22,7 @@ import kotlinx.serialization.json.put
 
 /**
  * El termòstat real per Tuya Cloud. Ajunta l'estat bàsic de v1 (`/status`) amb el mode, `work_state` i el programa
- * d'avui i d'ahir de v2 (`shadow/properties`), que v1 no dona. El programa setmanal també es llegeix i s'escriu per v2.
+ * setmanal de v2 (`shadow/properties`), que v1 no dona. El programa també s'escriu per v2.
  * El mapatge a [ThermostatState] és a [TuyaStateMapper].
  */
 class TuyaThermostatRepository(
@@ -39,16 +40,17 @@ class TuyaThermostatRepository(
         val status = async { api.status() }
         val properties =
           async {
-            api.properties(listOf(ThermostatDpMap.MODE, ThermostatDpMap.WORK_STATE, todayCode, previousCode))
+            api.properties(listOf(ThermostatDpMap.MODE, ThermostatDpMap.WORK_STATE) + programCodes.values)
           }
-        TuyaStateMapper.map(
-          status = status.await(),
-          properties = properties.await(),
-          todayCode = todayCode,
-          previousCode = previousCode,
-          now = MinuteOfDay.of(LocalTime.now(clock)),
-          lastUpdated = clock.instant(),
-        )
+        TuyaStateMapper
+          .map(
+            status = status.await(),
+            properties = properties.await(),
+            todayCode = todayCode,
+            previousCode = previousCode,
+            now = MinuteOfDay.of(LocalTime.now(clock)),
+            lastUpdated = clock.instant(),
+          ).copy(program = weekProgram(properties.await()))
       }
     }
 
@@ -68,20 +70,20 @@ class TuyaThermostatRepository(
       api.issueProperties(buildJsonObject { put(ThermostatDpMap.MODE, value) })
     }
 
-  override suspend fun weekProgram(): WeekProgram =
-    guard {
-      val codes = DayOfWeek.entries.associateWith(ThermostatDpMap::weekProgram)
-      val properties = api.properties(codes.values.toList())
-      WeekProgram(
-        codes.mapValues { (_, code) ->
-          properties[code]
-            ?.jsonPrimitive
-            ?.contentOrNull
-            ?.let(WeekProgramDecoder::decode)
-            .orEmpty()
-        },
-      )
-    }
+  override suspend fun weekProgram(): WeekProgram = guard { weekProgram(api.properties(programCodes.values.toList())) }
+
+  private val programCodes = DayOfWeek.entries.associateWith(ThermostatDpMap::weekProgram)
+
+  private fun weekProgram(properties: Map<String, JsonElement>) =
+    WeekProgram(
+      programCodes.mapValues { (_, code) ->
+        properties[code]
+          ?.jsonPrimitive
+          ?.contentOrNull
+          ?.let(WeekProgramDecoder::decode)
+          .orEmpty()
+      },
+    )
 
   // Com el mode, el programa només es pot escriure per v2. Cada dia és un DP a part: s'escriu només el que ha canviat
   override suspend fun setDayProgram(

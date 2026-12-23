@@ -29,6 +29,8 @@ data class ThermostatState(
   val lastUpdated: Instant,
   val minSetpoint: Double = DEFAULT_MIN_SETPOINT,
   val maxSetpoint: Double = DEFAULT_MAX_SETPOINT,
+  // Els 7 dies del programa, per saber de quin horari desat surt. No es desa amb l'estat dels widgets
+  val program: WeekProgram? = null,
 ) {
   companion object {
     const val DEFAULT_MIN_SETPOINT = 5.0

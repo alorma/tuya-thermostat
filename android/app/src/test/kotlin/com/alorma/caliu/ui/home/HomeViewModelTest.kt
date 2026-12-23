@@ -3,14 +3,18 @@ package com.alorma.caliu.ui.home
 import com.alorma.caliu.data.fake.FakeThermostatRepository
 import com.alorma.caliu.domain.MinuteOfDay
 import com.alorma.caliu.domain.Mode
+import com.alorma.caliu.domain.SavedSchedule
+import com.alorma.caliu.domain.SavedSchedules
 import com.alorma.caliu.domain.ThermostatController
 import com.alorma.caliu.domain.ThermostatException
 import com.alorma.caliu.domain.ThermostatRepository
 import com.alorma.caliu.domain.ThermostatState
 import com.alorma.caliu.testing.InMemoryPauseStore
+import com.alorma.caliu.testing.InMemoryScheduleStore
 import com.alorma.caliu.testing.MainDispatcherRule
 import com.alorma.caliu.testing.MutableClock
 import com.alorma.caliu.testing.RecordingRepository
+import java.time.DayOfWeek
 import java.time.Instant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -57,6 +61,29 @@ class HomeViewModelTest {
       assertTrue(content.state.heating)
       assertEquals(MinuteOfDay.of(12, 47), content.now)
       assertFalse(content.refreshing)
+    }
+
+  @Test
+  fun `diu de quin horari desat surt el programa`() =
+    runTest(mainDispatcherRule.dispatcher) {
+      val store = InMemoryScheduleStore()
+      val viewModel =
+        HomeViewModel(ThermostatController(repository, InMemoryPauseStore()), clock, scheduleStore = store)
+
+      suspend fun active(): ActiveSchedule? {
+        viewModel.refresh()
+        advanceUntilIdle()
+        return (viewModel.uiState.value as HomeUiState.Content).activeSchedule
+      }
+      // Sense cap horari desat no es mostra res
+      assertNull(active())
+
+      store.save(SavedSchedules(listOf(SavedSchedule("1", "Normal", FakeThermostatRepository.DefaultWeek))))
+      assertEquals(ActiveSchedule.Saved("Normal"), active())
+
+      // Un dia que no és ni avui ni ahir també compta
+      fake.setDayProgram(DayOfWeek.THURSDAY, FakeThermostatRepository.WeekendDay)
+      assertEquals(ActiveSchedule.Unsaved, active())
     }
 
   @Test

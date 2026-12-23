@@ -6,6 +6,7 @@ import com.alorma.caliu.ui.home.HomeCalmManualPreview
 import com.alorma.caliu.ui.home.HomeHeatingAutoPreview
 import com.alorma.caliu.ui.home.HomeLoadingPreview
 import com.alorma.caliu.ui.home.HomeMissingConfigPreview
+import com.alorma.caliu.ui.home.HomeNamedSchedulePreview
 import com.alorma.caliu.ui.home.HomeOffPreview
 import com.alorma.caliu.ui.home.HomeOfflinePreview
 import com.alorma.caliu.ui.home.HomePausedAutoPreview
@@ -75,4 +76,10 @@ class HomeScreenshotTests {
   @PreviewTest
   @Composable
   fun c11MissingConfig() = HomeMissingConfigPreview()
+
+  // El nom de l'horari desat no és al handoff
+  @HomePreviews
+  @PreviewTest
+  @Composable
+  fun c01bNamedSchedule() = HomeNamedSchedulePreview()
 }
