@@ -87,6 +87,9 @@ data class ScheduleActions(
   val onEditTemperature: (index: Int) -> Unit = {},
   val onEditTime: (index: Int) -> Unit = {},
   val onCopy: () -> Unit = {},
+  val onPickSchedule: () -> Unit = {},
+  val onActivate: () -> Unit = {},
+  val onSaveAs: () -> Unit = {},
 )
 
 @Composable
@@ -105,6 +108,7 @@ fun ScheduleScreen(
   var editingTemperature by rememberSaveable { mutableStateOf<Int?>(null) }
   var copying by rememberSaveable { mutableStateOf(false) }
   var confirmingDiscard by rememberSaveable { mutableStateOf(false) }
+  var schedulesDialog by remember { mutableStateOf<SchedulesDialog?>(null) }
 
   LaunchedEffect(viewModel) {
     viewModel.events.collect { event ->
@@ -118,14 +122,28 @@ fun ScheduleScreen(
           snackbarHostState.showSnackbar(
             resources.getString(R.string.schedule_save_failed, dayNames[event.day.ordinal]),
           )
+        is ScheduleEvent.SavedLocally ->
+          snackbarHostState.showSnackbar(resources.getString(R.string.schedules_saved, event.name))
+        is ScheduleEvent.Activated ->
+          snackbarHostState.showSnackbar(resources.getString(R.string.schedules_activated, event.name))
+        is ScheduleEvent.ActivationFailed ->
+          snackbarHostState.showSnackbar(resources.getString(R.string.schedules_activate_failed, event.name))
       }
     }
   }
 
   val editing = uiState as? ScheduleUiState.Editing
   val hasChanges = editing?.hasChanges == true
-  val back = { if (hasChanges) confirmingDiscard = true else onBack() }
-  BackHandler(enabled = hasChanges) { confirmingDiscard = true }
+  // Mentre s'escriu no se surt: tancar la pantalla deixaria el programa del termòstat a mitges
+  val saving = editing?.saving == true
+  val back = {
+    when {
+      saving -> Unit
+      hasChanges -> confirmingDiscard = true
+      else -> onBack()
+    }
+  }
+  BackHandler(enabled = hasChanges || saving) { back() }
 
   ScheduleContent(
     uiState = uiState,
@@ -138,6 +156,9 @@ fun ScheduleScreen(
         onEditTemperature = { editingTemperature = it },
         onEditTime = { editingSlot = it },
         onCopy = { copying = true },
+        onPickSchedule = { schedulesDialog = SchedulesDialog.Pick },
+        onActivate = { schedulesDialog = SchedulesDialog.Activate },
+        onSaveAs = { schedulesDialog = SchedulesDialog.SaveAs },
       ),
     modifier = modifier,
     snackbarHostState = snackbarHostState,
@@ -177,6 +198,14 @@ fun ScheduleScreen(
           onDismiss = { copying = false },
         )
       }
+    }
+    if (editing != null) {
+      SchedulesDialogs(
+        dialog = schedulesDialog,
+        state = editing,
+        viewModel = viewModel,
+        onDialogChange = { schedulesDialog = it },
+      )
     }
     if (confirmingDiscard) {
       DiscardDialog(
@@ -278,6 +307,12 @@ private fun ColumnScope.Editor(
   val longNames = stringArrayResource(R.array.weekday_long)
   val locale = LocalConfiguration.current.locales[0]
   val day = state.selectedDay
+  ScheduleHeader(
+    state = state,
+    onPick = actions.onPickSchedule,
+    onActivate = actions.onActivate,
+    onSaveAs = actions.onSaveAs,
+  )
   DaySelector(
     labels = shortNames.toList(),
     descriptions = longNames.toList(),
@@ -577,7 +612,7 @@ private val Weekdays = DayOfWeek.entries.take(5).toSet()
 private val Weekend = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
 
 @Composable
-private fun DiscardDialog(
+internal fun DiscardDialog(
   onDiscard: () -> Unit,
   onKeepEditing: () -> Unit,
 ) {

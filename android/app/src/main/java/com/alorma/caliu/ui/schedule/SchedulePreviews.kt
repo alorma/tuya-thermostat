@@ -32,6 +32,9 @@ import com.alorma.caliu.designsystem.theme.CaliuType
 import com.alorma.caliu.designsystem.theme.Mood
 import com.alorma.caliu.domain.MinuteOfDay
 import com.alorma.caliu.domain.ProgramEntry
+import com.alorma.caliu.domain.SavedSchedule
+import com.alorma.caliu.domain.SavedSchedules
+import com.alorma.caliu.domain.WeekProgram
 import com.alorma.caliu.ui.home.HomePreviews
 import java.time.DayOfWeek
 
@@ -50,6 +53,14 @@ object SchedulePreviewData {
       minSetpoint = 5.0,
       maxSetpoint = 30.0,
     )
+
+  private val schedules =
+    SavedSchedules(
+      listOf(SavedSchedule("1", "Normal", WeekProgram(week)), SavedSchedule("2", "Vacances", WeekProgram(week))),
+    )
+
+  /** Es veu «Vacances» i al termòstat hi ha «Normal». */
+  val Inactive = Edit.copy(schedules = schedules, viewedId = "2", activeId = "1")
 
   // Dilluns amb el tram de les 06:30 a 21,5 °C i copiat de dimarts a divendres
   private val mondayEdited =
@@ -176,6 +187,41 @@ fun ScheduleCopiedPreview() {
             .padding(CaliuSpacing.screen),
       ) {
         Text(pluralStringResource(R.plurals.schedule_copied, 4, 4))
+      }
+    }
+  }
+}
+
+@HomePreviews
+@Composable
+fun ScheduleInactivePreview() {
+  ScheduleContent(SchedulePreviewData.Inactive, ScheduleActions())
+}
+
+/** El full d'horaris, pintat a mà com els altres. No té captura al handoff. */
+@OptIn(ExperimentalMaterial3Api::class)
+@HomePreviews
+@Composable
+fun SchedulesSheetPreview() {
+  Box(Modifier.fillMaxSize()) {
+    ScheduleContent(SchedulePreviewData.Inactive, ScheduleActions())
+    CaliuTheme(mood = Mood.OFF) {
+      Scrim()
+      Surface(
+        modifier = Modifier.align(Alignment.BottomCenter),
+        shape = BottomSheetDefaults.ExpandedShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+      ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+          BottomSheetDefaults.DragHandle()
+          SchedulesSheetContent(
+            state = SchedulePreviewData.Inactive,
+            onView = {},
+            onSaveAs = {},
+            onRename = {},
+            onDelete = {},
+          )
+        }
       }
     }
   }

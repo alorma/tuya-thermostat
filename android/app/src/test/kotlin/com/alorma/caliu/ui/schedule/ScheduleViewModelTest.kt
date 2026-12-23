@@ -6,6 +6,7 @@ import com.alorma.caliu.domain.ProgramChanges
 import com.alorma.caliu.domain.ProgramEntry
 import com.alorma.caliu.domain.ThermostatException
 import com.alorma.caliu.domain.WeekProgram
+import com.alorma.caliu.testing.InMemoryScheduleStore
 import com.alorma.caliu.testing.MainDispatcherRule
 import com.alorma.caliu.testing.MutableClock
 import java.time.DayOfWeek
@@ -30,7 +31,7 @@ class ScheduleViewModelTest {
   private val clock = MutableClock(Instant.parse("2026-11-02T12:47:00Z"))
   private val fake = FakeThermostatRepository(clock = clock, latency = Duration.ZERO)
   private val programChanges = ProgramChanges()
-  private val viewModel by lazy { ScheduleViewModel(fake, clock, programChanges) }
+  private val viewModel by lazy { ScheduleViewModel(fake, clock, InMemoryScheduleStore(), programChanges) }
 
   private fun test(block: suspend TestScope.() -> Unit) =
     runTest(mainDispatcherRule.dispatcher) {
@@ -210,7 +211,12 @@ class ScheduleViewModelTest {
             }
           },
         )
-      val viewModel = ScheduleViewModel(FakeThermostatRepository(clock, Duration.ZERO, program = week), clock)
+      val viewModel =
+        ScheduleViewModel(
+          FakeThermostatRepository(clock, Duration.ZERO, program = week),
+          clock,
+          InMemoryScheduleStore(),
+        )
       advanceUntilIdle()
       assertEquals(ScheduleUiState.Unreadable, viewModel.uiState.value)
     }

@@ -121,4 +121,28 @@
     <string-array name="weekday_in_sentence">
         <item>dilluns</item><item>dimarts</item><item>dimecres</item><item>dijous</item><item>divendres</item><item>dissabte</item><item>diumenge</item>
     </string-array>
+
+    <!-- Horaris desats -->
+    <string name="schedules_unsaved">Programa sense desar</string>
+    <string name="schedules_on_thermostat">És el que hi ha al termòstat</string>
+    <string name="schedules_active">Actiu</string>
+    <string name="schedules_inactive">No actiu</string>
+    <string name="schedules_pick">Canvia d\'horari</string>
+    <string name="schedules_title">Horaris</string>
+    <string name="schedules_options">Opcions de «%1$s»</string>
+    <string name="schedules_save_as">Desa com a horari nou</string>
+    <string name="schedules_save_device_title">Desa el programa del termòstat</string>
+    <string name="schedules_name">Nom</string>
+    <string name="schedules_name_taken">Ja hi ha un horari amb aquest nom</string>
+    <string name="schedules_rename">Canvia el nom</string>
+    <string name="schedules_delete">Elimina</string>
+    <string name="schedules_delete_title">Eliminar «%1$s»?</string>
+    <string name="schedules_activate">Activa</string>
+    <string name="schedules_activate_title">Activar «%1$s»?</string>
+    <string name="schedules_activate_body">El termòstat passarà a seguir aquest horari. Si hi ha un canvi temporal de temperatura, es perdrà.</string>
+    <string name="schedules_activate_unsaved_body">El programa que hi ha ara al termòstat no està desat i es perdrà.</string>
+    <string name="schedules_save_first">Desa\'l abans</string>
+    <string name="schedules_activated">«%1$s» ja és al termòstat</string>
+    <string name="schedules_activate_failed">No s\'ha pogut activar «%1$s». Torna-ho a provar</string>
+    <string name="schedules_saved">«%1$s» desat al mòbil</string>
 </resources>

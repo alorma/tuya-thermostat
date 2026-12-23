@@ -9,6 +9,7 @@ import com.alorma.caliu.data.fake.FakeThermostatRepository
 import com.alorma.caliu.data.settings.CredentialsStore
 import com.alorma.caliu.data.settings.DataStoreCredentialsStore
 import com.alorma.caliu.data.settings.DataStorePauseStore
+import com.alorma.caliu.data.settings.DataStoreScheduleStore
 import com.alorma.caliu.data.settings.DataStoreThemePreferences
 import com.alorma.caliu.data.settings.KeystoreSecretCipher
 import com.alorma.caliu.data.settings.ThemePreferences
@@ -21,6 +22,7 @@ import com.alorma.caliu.data.tuya.TuyaThermostatRepository
 import com.alorma.caliu.data.tuya.preloadedTuyaConfig
 import com.alorma.caliu.domain.PauseStore
 import com.alorma.caliu.domain.ProgramChanges
+import com.alorma.caliu.domain.ScheduleStore
 import com.alorma.caliu.domain.ThermostatController
 import com.alorma.caliu.domain.ThermostatRepository
 import com.alorma.caliu.ui.home.HomeViewModel
@@ -50,6 +52,10 @@ private val Context.preferencesDataStore: DataStore<Preferences> by preferencesD
 
 private val Context.credentialsDataStore: DataStore<Preferences> by preferencesDataStore(
   name = DataStoreCredentialsStore.FILE_NAME,
+)
+
+private val Context.schedulesDataStore: DataStore<Preferences> by preferencesDataStore(
+  name = DataStoreScheduleStore.FILE_NAME,
 )
 
 private val dataModule =
@@ -82,6 +88,7 @@ private val dataModule =
         FakeThermostatRepository(clock = get(), program = FakeThermostatRepository.DebugWeek)
       }
     }
+    single<ScheduleStore> { DataStoreScheduleStore(androidContext().schedulesDataStore) }
     single<PauseStore> { DataStorePauseStore(androidContext()) }
     // Feina que ha de sobreviure a les pantalles (desar l'estat per als widgets)
     single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
@@ -100,7 +107,7 @@ private val uiModule =
         savedChanges = merge(get<CredentialsStore>().saved, get<ProgramChanges>().saved),
       )
     }
-    viewModel { ScheduleViewModel(repository = get(), clock = get(), programChanges = get()) }
+    viewModel { ScheduleViewModel(repository = get(), clock = get(), scheduleStore = get(), programChanges = get()) }
     viewModel {
       SettingsViewModel(
         store = get(),

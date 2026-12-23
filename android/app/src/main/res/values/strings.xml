@@ -131,4 +131,28 @@
     <string-array name="weekday_in_sentence">
         <item>Monday</item><item>Tuesday</item><item>Wednesday</item><item>Thursday</item><item>Friday</item><item>Saturday</item><item>Sunday</item>
     </string-array>
+
+    <!-- Saved schedules -->
+    <string name="schedules_unsaved">Unsaved schedule</string>
+    <string name="schedules_on_thermostat">Currently on the thermostat</string>
+    <string name="schedules_active">Active</string>
+    <string name="schedules_inactive">Not active</string>
+    <string name="schedules_pick">Switch schedule</string>
+    <string name="schedules_title">Saved schedules</string>
+    <string name="schedules_options">Options for “%1$s”</string>
+    <string name="schedules_save_as">Save as a new schedule</string>
+    <string name="schedules_save_device_title">Save the thermostat\'s schedule</string>
+    <string name="schedules_name">Name</string>
+    <string name="schedules_name_taken">There\'s already a schedule with this name</string>
+    <string name="schedules_rename">Rename</string>
+    <string name="schedules_delete">Delete</string>
+    <string name="schedules_delete_title">Delete “%1$s”?</string>
+    <string name="schedules_activate">Activate</string>
+    <string name="schedules_activate_title">Activate “%1$s”?</string>
+    <string name="schedules_activate_body">The thermostat will follow this schedule. Any temporary temperature change will be lost.</string>
+    <string name="schedules_activate_unsaved_body">The schedule currently on the thermostat isn\'t saved and will be lost.</string>
+    <string name="schedules_save_first">Save it first</string>
+    <string name="schedules_activated">“%1$s” is now on the thermostat</string>
+    <string name="schedules_activate_failed">Couldn\'t activate “%1$s”. Try again</string>
+    <string name="schedules_saved">“%1$s” saved on this phone</string>
 </resources>

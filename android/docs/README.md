@@ -16,6 +16,8 @@ Està dins l'abast:
 - La pantalla principal, amb tots els estats de les captures `01`–`11`.
 - La pantalla de configuració (captures `12`–`14`).
 - El programa setmanal (captures `19-programa-*`), des del botó «Edita» de la pantalla principal.
+- Els horaris desats: diversos programes setmanals amb nom, al mòbil, que s'activen a mà des de «Programa». No són al
+  handoff; el disseny és a `superpowers/specs/2026-12-23-horaris-desats-design.md`.
 - La icona adaptativa (captura `18`).
 - Dos widgets Glance (2×1 i 4×2) i una rajola de configuració ràpida (captura `15`).
 - La distribució com a APK de debug des del CI de GitHub (artifact `caliu-debug`). No hi ha release ni botiga.

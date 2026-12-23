@@ -2,9 +2,13 @@ package com.alorma.caliu.testing
 
 import com.alorma.caliu.domain.Mode
 import com.alorma.caliu.domain.PauseStore
+import com.alorma.caliu.domain.ProgramEntry
 import com.alorma.caliu.domain.SavedPause
+import com.alorma.caliu.domain.SavedSchedules
+import com.alorma.caliu.domain.ScheduleStore
 import com.alorma.caliu.domain.ThermostatRepository
 import java.time.Clock
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -20,6 +24,16 @@ class InMemoryPauseStore(
 
   override suspend fun clear() {
     pause = null
+  }
+}
+
+class InMemoryScheduleStore(
+  var schedules: SavedSchedules = SavedSchedules(),
+) : ScheduleStore {
+  override suspend fun get() = schedules
+
+  override suspend fun save(schedules: SavedSchedules) {
+    this.schedules = schedules
   }
 }
 
@@ -42,6 +56,14 @@ class RecordingRepository(
   override suspend fun setMode(mode: Mode) {
     delegate.setMode(mode)
     commands += "mode=$mode"
+  }
+
+  override suspend fun setDayProgram(
+    day: DayOfWeek,
+    entries: List<ProgramEntry>,
+  ) {
+    delegate.setDayProgram(day, entries)
+    commands += "program=$day"
   }
 }
 
