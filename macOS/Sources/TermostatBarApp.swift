@@ -170,10 +170,10 @@ struct ScheduleView: View {
                                 Text(String(format: "%.1f°C", slot.target)).monospacedDigit()
                             }
                             .font(.caption.weight(isCurrent ? .semibold : .regular))
-                            .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : (isPast ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.secondary)))
+                            .foregroundStyle(isCurrent ? AnyShapeStyle(.white) : (isPast ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.secondary)))
                             .padding(.vertical, 2)
                             .padding(.horizontal, 6)
-                            .background(isCurrent ? AnyShapeStyle(.tint.opacity(0.12)) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 5))
+                            .background(isCurrent ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 5))
                         }
                     }
                 }
